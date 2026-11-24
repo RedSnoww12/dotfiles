@@ -1,2 +1,8 @@
 .config/nvim/plugin/
 .DS_Store
+
+# Machine-specific / secrets (never commit)
+*.local
+# Backups made by install.sh or by hand
+*.bak
+*.bak[0-9]*

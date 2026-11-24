@@ -1,47 +1,87 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+# Install dotfiles: symlink every config from this repo into $HOME.
+#
+# Idempotent: re-running it is safe.
+#   - a destination that already links to this repo is left alone;
+#   - anything else already there (file, dir or foreign symlink) is moved
+#     to <name>.bak, or <name>.bak1, <name>.bak2... if a backup already exists.
+#
+# Dependencies to install on a new machine (not done by this script):
+#   - Homebrew          https://brew.sh
+#   - zsh + Oh My Zsh   sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+#                       (the Oh My Zsh installer replaces ~/.zshrc: install it BEFORE running this script)
+#   - Starship          brew install starship        (prompt currently used by .zshrc)
+#   - Powerlevel10k     git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
+#                         "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
+#                       (.p10k.zsh is kept, but .zshrc does not enable it at the moment)
+#   - tmux + TPM        brew install tmux
+#                       git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+#                       then inside tmux: prefix + I
+#   - Neovim            brew install neovim  (lazy.nvim installs itself on first launch)
+#   - Kitty             brew install --cask kitty
+#   - A Nerd Font       brew install --cask font-jetbrains-mono-nerd-font
+#   - Optional, used by .zshrc/.zshenv if present: nvm, sdkman, rustup (cargo), ghcup
 
-DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+set -euo pipefail
 
-echo "Installing dotfiles from $DOTFILES_DIR"
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Create .config directory if needed
-mkdir -p ~/.config
+# Paths relative to both $DOTFILES_DIR and $HOME.
+TARGETS=(
+  .zshrc
+  .zprofile
+  .zshenv
+  .p10k.zsh
+  .tmux.conf
+  .config/starship.toml
+  .config/nvim
+  .config/kitty
+)
 
-# Symlink files
-link() {
-  local src="$DOTFILES_DIR/$1"
-  local dest="$2"
-
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    echo "  Backing up existing $dest -> ${dest}.bak"
-    mv "$dest" "${dest}.bak"
-  fi
-
-  ln -sf "$src" "$dest"
-  echo "  Linked $dest -> $src"
+# Returns the first free backup name: X.bak, X.bak1, X.bak2...
+backup_name() {
+  local dest="$1" candidate="$1.bak" n=1
+  while [ -e "$candidate" ] || [ -L "$candidate" ]; do
+    candidate="$dest.bak$n"
+    n=$((n + 1))
+  done
+  printf '%s' "$candidate"
 }
 
-echo ""
-echo "=== Shell ==="
-link ".zshrc" "$HOME/.zshrc"
-link ".p10k.zsh" "$HOME/.p10k.zsh"
+link() {
+  local src="$DOTFILES_DIR/$1"
+  local dest="$HOME/$1"
 
-echo ""
-echo "=== Starship ==="
-link ".config/starship.toml" "$HOME/.config/starship.toml"
+  if [ ! -e "$src" ]; then
+    echo "  skip    $1 (missing from repo)"
+    return
+  fi
 
-echo ""
-echo "=== Neovim ==="
-link ".config/nvim" "$HOME/.config/nvim"
+  # Already linked to this repo: nothing to do.
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
+    echo "  ok      ~/$1"
+    return
+  fi
 
-echo ""
-echo "=== Kitty ==="
-link ".config/kitty" "$HOME/.config/kitty"
+  mkdir -p "$(dirname "$dest")"
 
-echo ""
-echo "=== Tmux ==="
-link ".tmux.conf" "$HOME/.tmux.conf"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    local bak
+    bak="$(backup_name "$dest")"
+    mv "$dest" "$bak"
+    echo "  backup  ~/$1 -> ${bak/#$HOME/~}"
+  fi
 
-echo ""
-echo "Done! Restart your terminal or run: source ~/.zshrc"
+  # -n: never descend into an existing symlinked directory.
+  ln -sn "$src" "$dest"
+  echo "  linked  ~/$1 -> $src"
+}
+
+echo "Installing dotfiles from $DOTFILES_DIR"
+for t in "${TARGETS[@]}"; do
+  link "$t"
+done
+
+echo
+echo "Done. Put machine-specific secrets in ~/.zshrc.local (not versioned),"
+echo "then restart your terminal or run: source ~/.zshrc"

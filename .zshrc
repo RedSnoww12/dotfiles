@@ -121,9 +121,16 @@ export NVM_DIR="$HOME/.nvm"
 export COLORTERM=truecolor
 eval "$(starship init zsh)"
 
-[ -f "/Users/redsnoww/.ghcup/env" ] && . "/Users/redsnoww/.ghcup/env" # ghcup-envexport PATH="/opt/homebrew/opt/curl/bin:$PATH"
+[ -f "$HOME/.ghcup/env" ] && . "$HOME/.ghcup/env" # ghcup-envexport PATH="/opt/homebrew/opt/curl/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
+export PATH="/opt/nvim/bin:$PATH"
 
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+# tmux: attach and pick a session from the list
+alias ta='tmux a \; choose-tree -Zs'
+
+# Machine-specific settings and secrets (not versioned)
+[ -f ~/.zshrc.local ] && source ~/.zshrc.local
