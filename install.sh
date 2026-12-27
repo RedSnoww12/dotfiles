@@ -43,6 +43,8 @@ FONT_VERSION="3.5.1"
 FONT_SHA="04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf"
 NVM_VERSION="0.42.0"
 RUSTUP_VERSION="1.29.4" # only to compile the tree-sitter CLI on older systems
+RUSTUP_SHA_X64="dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13"
+RUSTUP_SHA_ARM64="62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125"
 
 # Mason packages: the servers enabled in lsp-config.lua + the none-ls formatters.
 MASON_PACKAGES=(
@@ -230,7 +232,7 @@ install_linux_packages() {
 # fetch <url> <sha256> <destination file>
 fetch() {
   curl -fsSL --retry 3 -o "$3" "$1"
-  echo "$2  $3" | sha256sum -c - >/dev/null 2>&1 || die "Wrong checksum for $1"
+  echo "$2  $3" | sha256sum --strict -c - >/dev/null 2>&1 || die "Wrong checksum for $1"
 }
 
 # put_in_path <file> <command name>: symlink into ~/.local/bin, keeping what was there
@@ -250,11 +252,12 @@ nvim_ok() {
 # build_tree_sitter <temporary dir>: the official binary needs glibc 2.39, so older
 # systems (Ubuntu 22.04, Debian 12) compile it, with a Rust toolchain that is not kept.
 build_tree_sitter() {
-  local target url
+  local target url sha="$RUSTUP_SHA_ARM64"
+  if [ "$ARCH" = x64 ]; then sha="$RUSTUP_SHA_X64"; fi
   target="$(uname -m)-unknown-linux-gnu"
   url="https://static.rust-lang.org/rustup/archive/$RUSTUP_VERSION/$target/rustup-init"
   echo "          the official binary is too recent for this system: compiling it (a few minutes)"
-  fetch "$url" "$(curl -fsSL "$url.sha256" | cut -d' ' -f1)" "$1/rustup-init"
+  fetch "$url" "$sha" "$1/rustup-init"
   chmod +x "$1/rustup-init"
   (
     export CARGO_HOME="$1/cargo" RUSTUP_HOME="$1/rustup"
