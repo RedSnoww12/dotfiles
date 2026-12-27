@@ -121,7 +121,8 @@ export NVM_DIR="$HOME/.nvm"
 export COLORTERM=truecolor
 eval "$(starship init zsh)"
 
-[ -f "$HOME/.ghcup/env" ] && . "$HOME/.ghcup/env" # ghcup-envexport PATH="/opt/homebrew/opt/curl/bin:$PATH"
+[ -f "$HOME/.ghcup/env" ] && . "$HOME/.ghcup/env" # ghcup-env
+export PATH="/opt/homebrew/opt/curl/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="/opt/nvim/bin:$PATH"
 
