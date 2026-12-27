@@ -5,7 +5,7 @@ return {
         event = "InsertEnter",
         config = function()
             require("copilot").setup({
-                filetype = {
+                filetypes = {
                     ["*"] = true,
                 },
             })

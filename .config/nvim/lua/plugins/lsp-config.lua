@@ -13,7 +13,12 @@ return {
     "williamboman/mason-lspconfig.nvim",
     lazy = false,
     opts = {
-      auto_install = true,
+      ensure_installed = { "pyright", "html" },
+      automatic_enable = {
+        -- jdtls: started by nvim-jdtls (java.lua); vtsls: duplicate of ts_ls;
+        -- copilot: started by copilot.lua
+        exclude = { "jdtls", "vtsls", "copilot" },
+      },
     },
   },
   {

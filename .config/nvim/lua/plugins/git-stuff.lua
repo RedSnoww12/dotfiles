@@ -26,8 +26,13 @@ return {
         end,
       })
 
-      vim.keymap.set("n", "gu", "<cmd>diffget //2<CR>")
-      vim.keymap.set("n", "gh", "<cmd>diffget //3<CR>")
+      -- Only in diff mode, so the native gu (lowercase) and gh keep working elsewhere
+      vim.keymap.set("n", "gu", function()
+        return vim.wo.diff and "<cmd>diffget //2<CR>" or "gu"
+      end, { expr = true, desc = "Diffget ours / lowercase" })
+      vim.keymap.set("n", "gh", function()
+        return vim.wo.diff and "<cmd>diffget //3<CR>" or "gh"
+      end, { expr = true, desc = "Diffget theirs / select mode" })
     end,
   },
   {
