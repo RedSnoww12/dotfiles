@@ -42,6 +42,10 @@ return {
         "zbirenbaum/copilot-cmp", -- Intégration entre Copilot et nvim-cmp
         dependencies = { "zbirenbaum/copilot.lua" },
         config = function()
+            -- copilot-cmp is unmaintained and calls the deprecated client.is_stopped()
+            require("copilot_cmp.source").is_available = function(self)
+                return next(vim.lsp.get_clients({ bufnr = 0, id = self.client.id })) ~= nil
+            end
             require("copilot_cmp").setup()
         end,
     },
