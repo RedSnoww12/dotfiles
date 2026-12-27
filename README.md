@@ -20,21 +20,36 @@ Not versioned: plugins (`~/.tmux/plugins`, `~/.local/share/nvim`), and
 
 ## Installation
 
+On an Apple Silicon Mac:
+
 ```bash
-git clone git@github.com:redsnoww/dotfiles.git ~/dotfiles
+git clone https://github.com/RedSnoww12/dotfiles.git ~/dotfiles
 ~/dotfiles/install.sh
 ```
 
-`install.sh` symlinks each config into `$HOME`. Whatever already exists there is
-backed up to `<name>.bak` (or `.bak1`, `.bak2`… if a backup already exists).
-Running it again is safe. The dependencies to install (Oh My Zsh, Starship,
-Powerlevel10k, TPM, Neovim, Kitty, a Nerd Font) are listed at the top of the script.
+On a brand new Mac, `git` first offers to install the Xcode Command Line Tools:
+accept, then run the command again.
 
-Install Oh My Zsh **before** running the script, because its installer overwrites `~/.zshrc`.
+`install.sh`:
+
+1. installs what is missing: Homebrew, git, curl, tmux, Starship, ripgrep, fd,
+   Neovim, tree-sitter CLI, nvm + Node.js LTS, Kitty, JetBrainsMono Nerd Font,
+   Oh My Zsh, TPM and Catppuccin for tmux;
+2. symlinks each config into `$HOME`. Whatever already exists there is backed up
+   to `<name>.bak` (or `.bak1`, `.bak2`… if a backup already exists);
+3. installs the Neovim plugins (versions from `lazy-lock.json`), syntax parsers
+   and language servers.
+
+Running it again is safe. To only create the symlinks: `~/dotfiles/install.sh --links-only`.
+
+The Neovim config needs version 0.12 or later (tested with 0.13).
 
 ## After install
 
 1. Create `~/.zshrc.local` for tokens/API keys if needed
-2. Restart your terminal or `source ~/.zshrc`
-3. Open Neovim: lazy.nvim installs the plugins
-4. In tmux, press `prefix + I` to install plugins via TPM
+2. Quit and reopen your terminal
+3. For Copilot, run `:Copilot auth` in Neovim
+4. For Java (optional), install [SDKMAN](https://sdkman.io), then a Java 21 for your
+   projects and a Java 25 for the language server, and run `:MasonInstall jdtls` in Neovim
+
+Since the configs are symlinks, editing them edits this repo: commit and push to share a change.
