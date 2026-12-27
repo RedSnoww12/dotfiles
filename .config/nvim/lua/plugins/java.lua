@@ -6,7 +6,10 @@ return {
     local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
     local jdtls_path = vim.fn.stdpath("data") .. "/mason/packages/jdtls"
-    local config_path = jdtls_path .. "/config_mac_arm"
+    local uname = vim.uv.os_uname()
+    local config_path = jdtls_path
+      .. (uname.sysname == "Darwin" and "/config_mac" or "/config_linux")
+      .. ((uname.machine == "arm64" or uname.machine == "aarch64") and "_arm" or "")
     local jar_path = vim.fn.glob(jdtls_path .. "/plugins/org.eclipse.equinox.launcher_*.jar")
     local lombok_path = jdtls_path .. "/lombok.jar"
 
